@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# shopctl: run jobs for the shop server
+set -euo pipefail
+echo "shopctl: nothing to do yet"
+exit 0
