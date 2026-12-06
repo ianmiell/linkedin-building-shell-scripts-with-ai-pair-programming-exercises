@@ -1,0 +1,8 @@
+# made by setup.sh and backup.sh
+shop/backups/*.tar.gz
+shop/backups/.partial-*
+# scratch output from the redirection demos (3.2)
+*.txt
+!requirements.txt
+*.bak
+.DS_Store

@@ -1,0 +1,5 @@
+{
+  "name": "Building Shell Scripts with AI Pair Programming",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu-24.04",
+  "postCreateCommand": "sudo apt-get update && sudo apt-get install -y shellcheck jq && ./setup.sh"
+}
