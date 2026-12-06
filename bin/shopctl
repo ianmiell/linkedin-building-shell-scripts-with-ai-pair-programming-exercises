@@ -11,7 +11,7 @@ Usage: shopctl <command>
 
 Commands:
   status       check the shop's log, orders file and uploads directory exist
-  report [N]   the top N visitors in access.log (default 10)
+  report [N]   the top N visitors in access.log (default 10), then orders by country
   backup [--dry-run]
                archive config and orders, keep the newest 7 backups
   help         show this message
@@ -70,6 +70,8 @@ do_backup() {
 do_report() {
   local n="${1:-10}"
   "$BIN_DIR/top-visitors.sh" "$SHOP_DIR/access.log" "$n"
+  echo
+  "$BIN_DIR/orders-report.sh" "$SHOP_DIR/orders.csv"
 }
 
 main() {
