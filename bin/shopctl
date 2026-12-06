@@ -14,6 +14,8 @@ Commands:
   report [N]   the top N visitors in access.log (default 10), then orders by country
   backup [--dry-run]
                archive config and orders, keep the newest 7 backups
+  clean [--days N] [--apply]
+               delete uploads older than N days (default 30); a dry run without --apply
   help         show this message
 
 Environment:
@@ -67,6 +69,10 @@ do_backup() {
   "$BIN_DIR/backup.sh" "$@"
 }
 
+do_clean() {
+  "$BIN_DIR/clean-uploads.sh" "$@"
+}
+
 do_report() {
   local n="${1:-10}"
   "$BIN_DIR/top-visitors.sh" "$SHOP_DIR/access.log" "$n"
@@ -81,6 +87,7 @@ main() {
     status) do_status ;;
     report) do_report "$@" ;;
     backup) do_backup "$@" ;;
+    clean) do_clean "$@" ;;
     help | -h | --help) usage ;;
     "")
       usage >&2
