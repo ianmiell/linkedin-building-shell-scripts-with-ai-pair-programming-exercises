@@ -25,45 +25,69 @@ Exit codes:
 USAGE
 }
 
-cmd="${1:-}"
-shift || true
+# Messages for people go to stderr, so they never mix with a command's output.
+log() {
+  echo "shopctl: $*" >&2
+}
 
-case "$cmd" in
-  status)
-    missing=0
-    for f in "$SHOP_DIR/access.log" "$SHOP_DIR/orders.csv"; do
-      if [ -f "$f" ]; then
-        echo "ok       $f"
-      else
-        echo "missing  $f"
-        missing=1
-      fi
-    done
-    if [ -d "$SHOP_DIR/uploads" ]; then
-      echo "ok       $SHOP_DIR/uploads/"
+# count_requests LOGFILE: print the number of requests (lines) in a log.
+count_requests() {
+  if [ "$#" -ne 1 ]; then
+    log "count_requests: needs a log file"
+    return 1
+  fi
+  local log="$1"
+  wc -l < "$log" | tr -d ' '
+}
+
+do_status() {
+  local missing=0 f
+  for f in "$SHOP_DIR/access.log" "$SHOP_DIR/orders.csv"; do
+    if [ -f "$f" ]; then
+      echo "ok       $f"
     else
-      echo "missing  $SHOP_DIR/uploads/"
+      echo "missing  $f"
       missing=1
     fi
-    exit "$missing"
-    ;;
-  report)
-    "$BIN_DIR/top-visitors.sh" "$SHOP_DIR/access.log" "${1:-10}"
-    ;;
-  backup)
-    echo "shopctl: $cmd: not implemented yet" >&2
-    exit 1
-    ;;
-  help|-h|--help)
-    usage
-    ;;
-  "")
-    usage >&2
-    exit 2
-    ;;
-  *)
-    echo "unknown command: $cmd" >&2
-    usage >&2
-    exit 2
-    ;;
-esac
+  done
+  if [ -d "$SHOP_DIR/uploads" ]; then
+    echo "ok       $SHOP_DIR/uploads/"
+  else
+    echo "missing  $SHOP_DIR/uploads/"
+    missing=1
+  fi
+  if [ -f "$SHOP_DIR/access.log" ]; then
+    echo "requests in access.log: $(count_requests "$SHOP_DIR/access.log")"
+  fi
+  return "$missing"
+}
+
+do_report() {
+  local n="${1:-10}"
+  "$BIN_DIR/top-visitors.sh" "$SHOP_DIR/access.log" "$n"
+}
+
+main() {
+  local cmd="${1:-}"
+  shift || true
+  case "$cmd" in
+    status) do_status ;;
+    report) do_report "$@" ;;
+    backup)
+      log "backup: not implemented yet"
+      return 1
+      ;;
+    help | -h | --help) usage ;;
+    "")
+      usage >&2
+      return 2
+      ;;
+    *)
+      log "unknown command: $cmd"
+      usage >&2
+      return 2
+      ;;
+  esac
+}
+
+main "$@"
