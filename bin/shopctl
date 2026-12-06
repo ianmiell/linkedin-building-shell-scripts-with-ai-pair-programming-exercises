@@ -1,5 +1,13 @@
 #!/usr/bin/env bash
 # shopctl: run jobs for the shop server
 set -euo pipefail
-echo "shopctl: nothing to do yet"
-exit 0
+
+cmd="${1:-}"      # ${1:-} gives empty rather than an error under set -u
+shift || true     # drop the subcommand; with no arguments shift fails, so allow that
+# now "$@" is the subcommand's arguments
+
+echo "command: $cmd"
+echo "$# arguments:"
+for arg in "$@"; do
+  printf '  [%s]\n' "$arg"
+done
