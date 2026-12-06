@@ -1,13 +1,65 @@
 #!/usr/bin/env bash
-# shopctl: run jobs for the shop server
+# shopctl: run jobs for the shop server. `shopctl help` lists the commands.
 set -euo pipefail
 
-cmd="${1:-}"      # ${1:-} gives empty rather than an error under set -u
-shift || true     # drop the subcommand; with no arguments shift fails, so allow that
-# now "$@" is the subcommand's arguments
+SHOP_DIR="${SHOP_DIR:-./shop}"
 
-echo "command: $cmd"
-echo "$# arguments:"
-for arg in "$@"; do
-  printf '  [%s]\n' "$arg"
-done
+usage() {
+  cat <<'USAGE'
+Usage: shopctl <command>
+
+Commands:
+  status   check the shop's log, orders file and uploads directory exist
+  report   (not implemented yet)
+  backup   (not implemented yet)
+  help     show this message
+
+Environment:
+  SHOP_DIR   the shop directory (default: ./shop)
+
+Exit codes:
+  0  success
+  1  a check failed, or the command isn't implemented yet
+  2  usage error (no command, or an unknown one)
+USAGE
+}
+
+cmd="${1:-}"
+shift || true
+
+case "$cmd" in
+  status)
+    missing=0
+    for f in "$SHOP_DIR/access.log" "$SHOP_DIR/orders.csv"; do
+      if [ -f "$f" ]; then
+        echo "ok       $f"
+      else
+        echo "missing  $f"
+        missing=1
+      fi
+    done
+    if [ -d "$SHOP_DIR/uploads" ]; then
+      echo "ok       $SHOP_DIR/uploads/"
+    else
+      echo "missing  $SHOP_DIR/uploads/"
+      missing=1
+    fi
+    exit "$missing"
+    ;;
+  report|backup)
+    echo "shopctl: $cmd: not implemented yet" >&2
+    exit 1
+    ;;
+  help|-h|--help)
+    usage
+    ;;
+  "")
+    usage >&2
+    exit 2
+    ;;
+  *)
+    echo "unknown command: $cmd" >&2
+    usage >&2
+    exit 2
+    ;;
+esac
