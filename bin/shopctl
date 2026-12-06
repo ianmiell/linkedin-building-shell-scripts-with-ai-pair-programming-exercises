@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# shopctl: run jobs for the shop server
+echo "shopctl: nothing to do yet"
