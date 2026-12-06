@@ -12,7 +12,8 @@ Usage: shopctl <command>
 Commands:
   status       check the shop's log, orders file and uploads directory exist
   report [N]   the top N visitors in access.log (default 10)
-  backup       (not implemented yet)
+  backup [--dry-run]
+               archive config and orders, keep the newest 7 backups
   help         show this message
 
 Environment:
@@ -20,7 +21,7 @@ Environment:
 
 Exit codes:
   0  success
-  1  a check failed, or the command isn't implemented yet
+  1  a check or a job failed
   2  usage error (no command, or an unknown one)
 USAGE
 }
@@ -62,6 +63,10 @@ do_status() {
   return "$missing"
 }
 
+do_backup() {
+  "$BIN_DIR/backup.sh" "$@"
+}
+
 do_report() {
   local n="${1:-10}"
   "$BIN_DIR/top-visitors.sh" "$SHOP_DIR/access.log" "$n"
@@ -73,10 +78,7 @@ main() {
   case "$cmd" in
     status) do_status ;;
     report) do_report "$@" ;;
-    backup)
-      log "backup: not implemented yet"
-      return 1
-      ;;
+    backup) do_backup "$@" ;;
     help | -h | --help) usage ;;
     "")
       usage >&2
