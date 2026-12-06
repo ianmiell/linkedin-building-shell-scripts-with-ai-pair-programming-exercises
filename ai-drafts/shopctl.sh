@@ -2,7 +2,9 @@
 # shopctl - Shop server management tool
 # Usage: shopctl {status|report|backup|help}
 
-SHOP_DIR=${SHOP_DIR:-./shop}
+set -euo pipefail
+
+SHOP_DIR="${SHOP_DIR:-./shop}"
 
 usage() {
   echo "Usage: shopctl {status|report|backup|help}"
@@ -15,36 +17,36 @@ usage() {
 }
 
 # Show help
-if [ $1 = "help" ] || [ $1 = "-h" ] || [ $1 = "--help" ]; then
+if [ "${1:-}" = "help" ] || [ "${1:-}" = "-h" ] || [ "${1:-}" = "--help" ]; then
   usage
   exit 0
 fi
 
 # Check a command was given
-if [ -z "$1" ]; then
-  usage
-  exit 0
+if [ -z "${1:-}" ]; then
+  usage >&2
+  exit 2
 fi
 
-case $1 in
+case "$1" in
   status)
     echo "Checking shop files in $SHOP_DIR..."
     STATUS=0
-    for f in $SHOP_DIR/access.log $SHOP_DIR/orders.csv; do
-      if [ -f $f ]; then
+    for f in "$SHOP_DIR/access.log" "$SHOP_DIR/orders.csv"; do
+      if [ -f "$f" ]; then
         echo "  OK: $f"
       else
         echo "  MISSING: $f"
         STATUS=1
       fi
     done
-    if [ -d $SHOP_DIR/uploads ]; then
+    if [ -d "$SHOP_DIR/uploads" ]; then
       echo "  OK: $SHOP_DIR/uploads"
     else
       echo "  MISSING: $SHOP_DIR/uploads"
       STATUS=1
     fi
-    exit $STATUS
+    exit "$STATUS"
     ;;
   report)
     echo "Report: not implemented yet"
@@ -53,5 +55,10 @@ case $1 in
   backup)
     echo "Backup: not implemented yet"
     exit 1
+    ;;
+  *)
+    echo "unknown command: $1" >&2
+    usage >&2
+    exit 2
     ;;
 esac
